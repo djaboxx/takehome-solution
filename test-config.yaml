@@ -1,0 +1,27 @@
+probing_interval_ms: 100
+test_duration_ms: 1000
+
+probes:
+  - type: http
+    target: localhost
+    port: 8080
+    path: /health
+    timeout_ms: 3000
+
+  - type: tcp
+    target: localhost
+    port: 8080
+    timeout_ms: 3000
+
+fault_injection:
+  type: mock
+  trigger: immediate
+  duration_ms: 300
+  params:
+    type: packet_loss
+    target: "127.0.0.1"
+
+slo:
+  failover_time_ms: 500
+  drop_rate_percent: 50.0
+  recovery_time_ms: 500

@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+  primary:
+    image: nginx:latest
+    container_name: ha-primary
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - ha-network
+    environment:
+      - INSTANCE=primary
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 2s
+      timeout: 1s
+      retries: 3
+      start_period: 1s
+
+  secondary:
+    image: nginx:latest
+    container_name: ha-secondary
+    ports:
+      - "8081:80"
+    volumes:
+      - ./nginx-secondary.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - ha-network
+    environment:
+      - INSTANCE=secondary
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 2s
+      timeout: 1s
+      retries: 3
+      start_period: 1s
+
+  proxy:
+    image: nginx:latest
+    container_name: ha-proxy
+    ports:
+      - "9090:80"
+    volumes:
+      - ./proxy.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - ha-network
+    depends_on:
+      - primary
+      - secondary
+
+networks:
+  ha-network:
+    driver: bridge
